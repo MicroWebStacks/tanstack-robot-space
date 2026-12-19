@@ -16,7 +16,7 @@ loadRootEnvOnce()
 const LOG_PREFIX = '[topology]'
 
 const debugTopology = isEnvTrue('DEBUG_TOPOLOGY')
-const retryLog = getGrpcRetryLogger()
+const retryLog = getGrpcRetryLogger('[grpc:topology]')
 
 const EXPECTED_POLYLINE_FRAME_ID = 'base_footprint'
 
@@ -289,6 +289,20 @@ function startGrpcLoop() {
       grpc.credentials.createInsecure(),
     ) as any
     activeClient = client as grpc.Client
+
+    if (typeof client.StreamFloorTopology !== 'function') {
+      failFatal(
+        new Error(
+          [
+            'gRPC client is missing UiBridge.StreamFloorTopology().',
+            `Loaded proto: ${protoPath}`,
+            'Your local proto is likely out of date.',
+            'Fix: run `pnpm fetch-proto` (and ensure the UiBridge server exposes StreamFloorTopology).',
+          ].join(' '),
+        ),
+      )
+      return
+    }
 
     const call = client.StreamFloorTopology({})
     activeCall = call

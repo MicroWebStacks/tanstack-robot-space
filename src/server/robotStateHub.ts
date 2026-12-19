@@ -16,7 +16,7 @@ loadRootEnvOnce()
 const LOG_PREFIX = '[robot-state]'
 
 const debugPose = isEnvTrue('DEBUG_POSE')
-const retryLog = getGrpcRetryLogger()
+const retryLog = getGrpcRetryLogger('[grpc:state]')
 
 function poseLog(line: string) {
   if (!debugPose) return

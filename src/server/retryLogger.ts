@@ -81,15 +81,21 @@ export function createRetryLogger(prefix: string) {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __tanstackGrpcRetryLogger: ReturnType<typeof createRetryLogger> | undefined
+  var __tanstackGrpcRetryLoggers:
+    | Record<string, ReturnType<typeof createRetryLogger>>
+    | undefined
 }
 
-export function getGrpcRetryLogger(): ReturnType<typeof createRetryLogger> {
+export function getGrpcRetryLogger(
+  prefix = '[grpc]',
+): ReturnType<typeof createRetryLogger> {
   const g = globalThis as typeof globalThis & {
-    __tanstackGrpcRetryLogger?: ReturnType<typeof createRetryLogger>
+    __tanstackGrpcRetryLoggers?: Record<string, ReturnType<typeof createRetryLogger>>
   }
-  if (!g.__tanstackGrpcRetryLogger) {
-    g.__tanstackGrpcRetryLogger = createRetryLogger('[grpc]')
+  if (!g.__tanstackGrpcRetryLoggers) {
+    g.__tanstackGrpcRetryLoggers = {}
   }
-  return g.__tanstackGrpcRetryLogger
+  const cache = g.__tanstackGrpcRetryLoggers
+  if (!cache[prefix]) cache[prefix] = createRetryLogger(prefix)
+  return cache[prefix]
 }

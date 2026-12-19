@@ -22,7 +22,7 @@ loadRootEnvOnce()
 const LOG_PREFIX = '[ui-status]'
 
 const debugStatus = isEnvTrue('DEBUG_STATUS')
-const retryLog = getGrpcRetryLogger()
+const retryLog = getGrpcRetryLogger('[grpc:status]')
 
 function debugLog(line: string) {
   if (!debugStatus) return
@@ -362,10 +362,12 @@ export function openUiStatusStream(
   })
 
   call.on('error', (err: unknown) => {
+    if (closed) return
     retryLog.logFailure('down', err)
     close()
   })
   call.on('end', () => {
+    if (closed) return
     debugLog('stream end')
     close()
   })

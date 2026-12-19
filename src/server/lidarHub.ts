@@ -16,7 +16,7 @@ loadRootEnvOnce()
 const LOG_PREFIX = '[lidar]'
 
 const debugLidar = isEnvTrue('DEBUG_LIDAR')
-const retryLog = getGrpcRetryLogger()
+const retryLog = getGrpcRetryLogger('[grpc:lidar]')
 
 function debugLog(line: string) {
   if (!debugLidar) return

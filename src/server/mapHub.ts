@@ -17,7 +17,7 @@ loadRootEnvOnce()
 const LOG_PREFIX = '[map]'
 
 const debugMap = isEnvTrue('DEBUG_MAP')
-const retryLog = getGrpcRetryLogger()
+const retryLog = getGrpcRetryLogger('[grpc:map]')
 
 function debugLog(line: string) {
   if (!debugMap) return
